@@ -77,8 +77,8 @@ A layered REST backend for managing a library's catalog, members, and borrowing 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/ayaHathout/LibraryManagmentSystem.git
-cd LibraryManagmentSystem
+git clone https://github.com/ayaHathout/LibraryManagementSystem.git
+cd LibraryManagementSystem
 ```
 
 ### 2. Set up the database
