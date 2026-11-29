@@ -1,160 +1,134 @@
-# Library Management System 📚 (Spring Boot Backend)
+<div align="center">
 
-A **secure and role-based backend application** to efficiently manage library operations, including books, members, and staff, built with **Spring Boot & MySQL**. 
+# 📚 Library Management System
 
-The system is developed using **Spring MVC**, **Spring Data JPA**, and **Spring Security**, providing a clean layered architecture, secure authentication, and robust data persistence.
+**A secure, role-based library management backend built with Spring Boot, Spring Security, and MySQL.**
 
-This project demonstrates key backend development skills such as **RESTful API design, JPA/Hibernate integration, role-based access control, and secure user authentication**.
+![Java](https://img.shields.io/badge/Java-21-ED8B00?style=flat&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5-6DB33F?style=flat&logo=springboot&logoColor=white)
+![Spring Security](https://img.shields.io/badge/Spring_Security-6DB33F?style=flat&logo=springsecurity&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat&logo=mysql&logoColor=white)
+![Swagger](https://img.shields.io/badge/Swagger-85EA2D?style=flat&logo=swagger&logoColor=black)
 
-Designed to showcase practical skills in **Java backend development and database management**, following clean architecture and best practices.
-
----
-
-## 🧠 Features
-
-- ✅ **Role-based access control:** Administrator, Librarian, Staff  
-- 📘 **Book management:** CRUD operations with extended metadata (title, authors, publisher, categories, language, ISBN, edition, summary, cover image)  
-- 👩‍💼 **Member management:** Register, login, update profiles  
-- 🏢 **System user management:** Role-based permissions, secure password storage, authentication, activity logging  
-- 📊 **Borrowing & return functionality:** Track book loans, due dates, return status, and fines  
-- 🔁 **Database integration:** JPA/Hibernate ORM for all entities  
-- 🔐 **Validation & error handling:** Input validation, structured API responses, exception handling  
-- 📂 **SQL scripts included:** Sample data and database initialization  
-- 📦 **Clean architecture:** Layered structure (Controller → Service → Repository)
-- 🧭 **API documentation:** Interactive Swagger UI for exploring and testing endpoints
+</div>
 
 ---
 
-## 🗄 Database Design (ERD)
+## 📖 Overview
+
+A layered REST backend for managing a library's catalog, members, and borrowing operations, with role-based authorization and a full audit trail of user activity.
+
+> 🔀 This monolith was later re-architected into microservices: [Library Management System — Microservices](https://github.com/ayaHathout/Library-Management-System-Microservices)
+
+## ✨ Key Features
+
+- **Role-based access control:** three roles (`ADMIN`, `LIBRARIAN`, `STAFF`) enforced per endpoint with Spring Security method security, and passwords hashed with BCrypt.
+- **Catalog management:** books with rich metadata (ISBN, edition, language, summary, cover image), authors, publishers, and hierarchical categories.
+- **Borrowing workflow:** borrow and return operations that keep available copies in sync, with a 1-week loan period.
+- **Automated fines:** a daily scheduled job flags overdue loans and calculates fines (10 per late day).
+- **Audit logging with AOP:** every controller call is captured by an aspect and stored as a user activity log (who, what action, which entity), searchable by user, action, or entity type.
+- **Clean API layer:** DTOs mapped with MapStruct, input validation, and consistent error handling.
+- **API documentation:** interactive Swagger UI and a ready-to-import Postman collection.
+
+## 🔐 Roles & Permissions
+
+| Capability | ADMIN | LIBRARIAN | STAFF |
+| --- | :---: | :---: | :---: |
+| Browse catalog and records | ✅ | ✅ | ✅ |
+| Manage borrowers, borrowing, and returns | ✅ | ✅ | — |
+| Manage books, authors, categories, and publishers | ✅ | — | — |
+| Manage system users | ✅ | — | — |
+| View audit logs | ✅ | — | — |
+
+## 🗄️ Database Design
 
 ![Library Management System ERD](images/libraryERD.PNG)
 
-The database schema is designed to support a scalable and flexible library management system, handling books, users, and borrowing transactions efficiently while ensuring data consistency and security.
+| Entity | Purpose |
+| --- | --- |
+| `Book` | Catalog item with metadata, total and available copies |
+| `Author`, `Publisher` | Book contributors (books ↔ authors is many-to-many) |
+| `Category` | Self-referencing hierarchy, e.g. Fiction → Mystery (books ↔ categories is many-to-many) |
+| `Borrower` | Library member |
+| `BorrowRecord` | Loan transaction: borrow, due, and return dates, status, and fine |
+| `User` | System user with a role |
+| `UserActivityLog` | Audit entry for each user action |
 
-### 🧩 Core Entities
+**Design decisions:** the schema is normalized to avoid duplication, `BorrowRecord` decouples loans from books and members so loan history is preserved, and auditing is kept in its own table so it never affects business data.
 
-- **Books**
-  - Stores extended metadata: title, ISBN, edition, publication year, summary, language, cover image
-  - Tracks total and available copies
-  - Relationships:
-    - Many-to-Many with **Authors**
-    - Many-to-Many with **Categories**
-    - Many-to-One with **Publisher**
+## 🛠️ Tech Stack
 
-- **Authors**:  
-  - Stores author details such as name and biography
+| Category | Technologies |
+| --- | --- |
+| Language & Framework | Java 21, Spring Boot 3.5, Spring MVC |
+| Security | Spring Security (HTTP Basic, method security, BCrypt) |
+| Data | Spring Data JPA, Hibernate, MySQL |
+| Cross-cutting | Spring AOP, Spring Scheduling |
+| Tooling | Maven, Lombok, MapStruct, Springdoc OpenAPI, Postman |
 
-- **Categories**:  
-  - Supports hierarchical structure (parent-child) for genre classification  
-  - Example: Fiction → Mystery
+## ▶️ Getting Started
 
-- **Borrowers**:  
-  - Represents library members
-  - Stores personal information (name, email, phone, address)
+### Prerequisites
 
-- **BorrowRecords**:  
-  - Tracks borrowing transactions
-  - Includes borrow date, due date, return date, status, and fines
-  - Links borrowers with books  
-
-- **Users**:  
-  - Represents system users (Administrator, Librarian, Staff)
-  - Implements role-based access control using ENUM roles 
-
-- **UserActivityLogs**:  
-  - Logs system activities such as create, update, delete, login, borrow, and return
-  - Ensures auditing and accountability
-
-### 📌 Why This Design?
-
-- Normalized schema ensures data consistency and avoids duplication  
-- Flexible Many-to-Many relationships support multiple authors and categories per book  
-- Role-based access control enhances system security  
-- `BorrowRecords` decouples borrowing logic from books and users  
-- Activity logging provides transparency and auditability
-
----
-
-## 🧱 Tech Stack
-
-- **Language:** Java  
-- **Framework:** Spring Boot  
-- **Web Layer:** Spring MVC  
-- **Security:** Spring Security (Authentication & Role-Based Authorization)  
-- **Data Access:** Spring Data JPA  
-- **ORM:** Hibernate  
-- **Database:** MySQL  
-- **Build Tool:** Maven  
-- **Architecture:** Layered Architecture (Controller, Service, Repository)  
-- **API Style:** RESTful APIs
-- **API Documentation:** Swagger (OpenAPI 3)
-
----
-
-## 🚀 Installation & Running Instructions
-
-### 📋 Requirements
 - Java 21
-- MySQL
-- Maven
+- Maven 3.9+
+- MySQL 8
 
-### ▶️ Running the Application
+### 1. Clone the repository
 
-1. **Clone the repository**:
 ```bash
 git clone https://github.com/ayaHathout/LibraryManagmentSystem.git
+cd LibraryManagmentSystem
 ```
 
-2. **Create a MySQL database** (e.g., `library_db`) and update the database configuration in `src/main/resources/application.properties`:
+### 2. Set up the database
+
+Create the schema and update the connection settings in `src/main/resources/application.properties`:
 
 ```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/library_db
+spring.datasource.url=jdbc:mysql://localhost:3306/library_schema
 spring.datasource.username=YOUR_USERNAME
 spring.datasource.password=YOUR_PASSWORD
 ```
 
-3. **Initialize the database (optional)**:
-   
-    You can use the provided SQL scripts to create the schema and insert sample data:
-    - [Download SQL Schema](sql/schema.sql)
-    - [Download SQL Scripts](sql/sample_data.sql)
+Optionally, load the provided scripts: [`schema.sql`](sql/schema.sql) and [`sample_data.sql`](sql/sample_data.sql).
 
-4. **Build and run the application** using Maven:
+### 3. Run the application
 
 ```bash
-mvn clean install
-mvn spring-boot:run
+./mvnw spring-boot:run
 ```
 
-5. **Access the application** at: [http://localhost:8086](http://localhost:8086)
+The API runs at `http://localhost:8086`.
 
-6. **Test the REST APIs** using **Postman** or any REST client.
+## 📋 API Documentation
 
----
+- **Swagger UI:** `http://localhost:8086/swagger-ui/index.html`
+- **Postman:** import [`libraryCollection.json`](postman/JSON/libraryCollection.json)
 
-## 🛠 API Endpoints
+All endpoints require HTTP Basic authentication with a system user.
 
-All API endpoints are included in the **Postman collection**.  
-You can import it into Postman to test the application easily:  
+## 📁 Project Structure
 
-[Download Postman Collection](postman/JSON/libraryCollection.json)
+```
+src/main/java/com/example/libraryManagementSystem
+├── aspects        # AOP audit logging
+├── controllers    # REST endpoints
+├── dtos           # Request and response models
+├── entities       # JPA entities
+├── enums          # Roles, actions, statuses
+├── mappers        # MapStruct mappers
+├── repositories   # Spring Data repositories
+├── security       # Security configuration and user details
+└── services       # Business logic (interfaces and implementations)
+```
 
----
+## 👩‍💻 Author
 
-## 📘 API Documentation (Swagger)
+**Aya Hathout** — Java Backend Engineer
 
-After running the application, you can explore and test all REST APIs using **Swagger UI**:
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/aya-hathout/)
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white)](https://github.com/ayaHathout)
+[![Email](https://img.shields.io/badge/Email-EA4335?style=flat&logo=gmail&logoColor=white)](mailto:ayahathout1@gmail.com)
 
-👉 http://localhost:8086/swagger-ui/index.html
-
-Swagger provides an interactive interface to view, test, and understand the available endpoints.
-
----
-
-## 👩‍💻 About the Author
-
-**Aya Hathout** – Java Software Engineer | ITI 9-Month Graduate | Enterprise & Web Apps Development (Java)  
-- 🌐 LinkedIn: [https://www.linkedin.com/in/aya-hathout](https://www.linkedin.com/in/aya-hathout)  
-- 🐙 GitHub: [https://github.com/ayaHathout](https://github.com/ayaHathout)
-
-💬 Feel free to **reach out** for questions, collaboration, or feedback!
+Feel free to reach out for questions, collaboration, or feedback.
