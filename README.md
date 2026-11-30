@@ -1,6 +1,6 @@
 <div align="center">
 
-# 📚 Library Management System
+# 📚 Library Management System — Monolith
 
 **A secure, role-based library management backend built with Spring Boot, Spring Security, and MySQL.**
 
