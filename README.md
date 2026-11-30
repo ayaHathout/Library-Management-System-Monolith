@@ -77,8 +77,8 @@ A layered REST backend for managing a library's catalog, members, and borrowing 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/ayaHathout/LibraryManagementSystem.git
-cd LibraryManagementSystem
+git clone https://github.com/ayaHathout/Library-Management-System-Monolith.git
+cd Library-Management-System-Monolith
 ```
 
 ### 2. Set up the database
